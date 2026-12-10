@@ -24,7 +24,7 @@ jobs:
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
       - name: gradle
-        run: |
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
           curl -fsSL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o /tmp/g.zip
           sudo unzip -q /tmp/g.zip -d /opt
           sudo ln -sf /opt/gradle-8.11.1/bin/gradle /usr/local/bin/gradle
