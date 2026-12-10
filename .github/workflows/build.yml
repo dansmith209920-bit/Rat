@@ -29,8 +29,20 @@ jobs:
           sudo unzip -q /tmp/g.zip -d /opt
           sudo ln -sf /opt/gradle-8.11.1/bin/gradle /usr/local/bin/gradle
           gradle --version
-      - run: bash .github/setup.sh
+      - name: scaffold
+        run: bash .github/setup.sh
+      - name: build
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      - name: verify
+        run: |
+          find . -name '*.apk' -not -path './.git/*' -print
+          test -f app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: app/build/outputs/apk/debug/app-debug.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           files: app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
