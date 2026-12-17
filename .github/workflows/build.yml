@@ -28,8 +28,18 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
       - name: scaffold
         run: bash .github/setup.sh || true
+      - name: patch
+        run: |
+          sed -i 's#^import androidx.activity.result.contract.ActivityResultContracts$#import androidx.activity.result.contract.ActivityResultContracts\nimport androidx.activity.compose.rememberLauncherForActivityResult#' app/src/main/java/ai/venice/rat/MainActivity.kt
+          sed -i 's#c.getSystemService(Context.BATTERY_SERVICE)#(c.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager)#' app/src/main/java/ai/venice/rat/DeviceInfo.kt
       - name: build
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle :app:assembleDebug --no-daemon > build.log 2>&1
+          code=$?
+          grep -E "^e: |FAILED|Caused by" build.log | head -30
+          echo "exit=$code"
+          exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: apk
