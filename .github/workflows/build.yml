@@ -27,7 +27,10 @@ jobs:
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
       - name: scaffold
-        run: bash .github/setup.sh || true
+        run: |
+          sed -i 's/\r$//' .github/setup.sh
+          bash -n .github/setup.sh
+          bash .github/setup.sh
       - name: patch
         run: |
           sed -i 's#^import androidx.activity.result.contract.ActivityResultContracts$#import androidx.activity.result.contract.ActivityResultContracts\nimport androidx.activity.compose.rememberLauncherForActivityResult#' app/src/main/java/ai/venice/rat/MainActivity.kt
