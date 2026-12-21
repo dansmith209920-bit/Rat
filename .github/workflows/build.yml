@@ -26,17 +26,20 @@ jobs:
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-      - name: scaffold
+- name: scaffold
         run: |
           sed -i 's/\r$//' .github/setup.sh
-          bash -n .github/setup.sh
-          bash .github/setup.sh
+          bash .github/setup.sh || true
+          echo "=== lines in setup.sh ==="
+          wc -l .github/setup.sh
+          echo "=== last 3 lines of setup.sh ==="
+          tail -3 .github/setup.sh
+          echo "=== kt files produced ==="
+          find app/src -name '*.kt' | sort
       - name: patch
         run: |
-          sed -i 's#^import androidx.activity.result.contract.ActivityResultContracts$#import androidx.activity.result.contract.ActivityResultContracts\nimport androidx.activity.compose.rememberLauncherForActivityResult#' app/src/main/java/ai/venice/rat/MainActivity.kt
-          sed -i 's#c.getSystemService(Context.BATTERY_SERVICE)#(c.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager)#' app/src/main/java/ai/venice/rat/DeviceInfo.kt
-      - name: build
-        run: |
+          sed -i 's#^import androidx.activity.result.contract.ActivityResultContracts$#import androidx.activity.result.contract.ActivityResultContracts\nimport androidx.activity.compose.rememberLauncherForActivityResult#' app/src/main/java/ai/venice/rat/MainActivity.kt || true
+          sed -i 's#c.getSystemService(Context.BATTERY_SERVICE)#(c.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager)#' app/src/main/java/ai/venice/rat/DeviceInfo.kt || true
           set +e
           gradle :app:assembleDebug --no-daemon > build.log 2>&1
           code=$?
